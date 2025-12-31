@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Invitation - Ameer Hamza</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@1,400&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-dim: #8a6e2f;
+            --bg-black: #050505;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-black);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Main Container */
+        #ui-layer {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* The VIP Terminal Box */
+        .vip-terminal {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--gold-dim);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9), 0 0 20px rgba(212, 175, 55, 0.1);
+            position: relative;
+            transition: all 0.5s ease;
+            overflow: hidden;
+        }
+
+        .vip-terminal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            animation: scanline 3s infinite linear;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Typography */
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .text-gold { color: var(--gold); }
+        .text-shadow-gold { text-shadow: 0 0 10px var(--gold-dim); }
+
+        /* Inputs */
+        .vip-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--gold-dim);
+            color: white;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            width: 100%;
+            padding: 10px;
+            margin: 20px 0;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .vip-input:focus {
+            border-bottom-color: var(--gold);
+            box-shadow: 0 10px 10px -5px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Buttons */
+        .vip-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 12px 30px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            margin: 10px;
+        }
+        .vip-btn:hover {
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Animations for Steps */
+        .step {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .step.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Loader */
+        .loader-bar {
+            width: 0%;
+            height: 4px;
+            background: var(--gold);
+            margin-top: 20px;
+            box-shadow: 0 0 10px var(--gold);
+            transition: width 0.1s linear;
+        }
+
+        /* Final Reveal Typography */
+        .reveal-text {
+            font-size: 4rem;
+            line-height: 1;
+            background: linear-gradient(to bottom, #fff, var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: glowPulse 2s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from { filter: drop-shadow(0 0 5px var(--gold-dim)); }
+            to { filter: drop-shadow(0 0 20px var(--gold)); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 3D Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- UI Layer -->
+    <div id="ui-layer">
+        <div class="vip-terminal">
+            
+            <!-- STEP 1: Name -->
+            <div id="step-1" class="step active">
+                <p class="text-gray-400 text-sm tracking-widest uppercase mb-4">Security Protocol Level 1</p>
+                <h2 class="font-cinzel text-2xl text-gold mb-2">Identify Yourself</h2>
+                <p class="text-gray-300 italic text-sm mb-6">What is your name?</p>
+                <input type="text" id="input-name" class="vip-input" placeholder="Enter Name" autocomplete="off">
+                <button class="vip-btn" onclick="nextStep(1)">Verify</button>
+            </div>
+
+            <!-- STEP 2: Age -->
+            <div id="step-2" class="step">
+                <p class="text-gray-400 text-sm tracking-widest uppercase mb-4">Security Protocol Level 2</p>
+                <h2 class="font-cinzel text-2xl text-gold mb-2">Verification Pending</h2>
+                <p class="text-gray-300 italic text-sm mb-6">What is your age?</p>
+                <input type="number" id="input-age" class="vip-input" placeholder="Enter Age">
+                <button class="vip-btn" onclick="nextStep(2)">Proceed</button>
+            </div>
+
+            <!-- STEP 3: Married -->
+            <div id="step-3" class="step">
+                <p class="text-gray-400 text-sm tracking-widest uppercase mb-4">Security Protocol Level 3</p>
+                <h2 class="font-cinzel text-2xl text-gold mb-2">Final Question</h2>
+                <p class="text-gray-300 italic text-sm mb-8">Are you married?</p>
+                <div class="flex justify-center gap-4">
+                    <button class="vip-btn" onclick="nextStep(3)">Yes</button>
+                    <button class="vip-btn" onclick="nextStep(3)">No</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: Suspense Loading -->
+            <div id="step-4" class="step">
+                <h2 class="font-cinzel text-xl text-gold animate-pulse">PROCESSING DATA...</h2>
+                <p class="text-xs text-gray-500 mt-2 font-mono">CHECKING VIP DATABASE</p>
+                <div class="w-full bg-gray-900 h-1 mt-4 rounded overflow-hidden">
+                    <div id="progress-bar" class="loader-bar"></div>
+                </div>
+                <p id="loading-text" class="text-xs text-gray-400 mt-2 font-mono h-4"></p>
+            </div>
+
+            <!-- STEP 5: Final Reveal -->
+            <div id="step-5" class="step">
+                <div class="mb-6">
+                    <span class="text-gold text-sm tracking-[0.5em] block mb-2">HAPPY NEW YEAR</span>
+                    <h1 class="reveal-text font-cinzel font-bold">AMEER HAMZA</h1>
+                </div>
+                <div class="h-px w-24 bg-gold mx-auto my-6"></div>
+                <p class="text-gray-300 font-serif italic mb-8">Wishing you a year filled with luxury and success.</p>
+                <button class="vip-btn text-sm" onclick="location.reload()">Replay Message</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- THREE.JS BACKGROUND (VIP STARS) ---
+        const canvas = document.querySelector('#bg-canvas');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050505, 0.002);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 100;
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+
+        // Particles
+        const geometry = new THREE.BufferGeometry();
+        const count = 3000;
+        const posArray = new Float32Array(count * 3);
+        
+        for(let i = 0; i < count * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 300; // Wide spread
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.7,
+            color: 0xD4AF37,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(geometry, material);
+        scene.add(particlesMesh);
+
+        // Animation Loop
+        let speed = 0.05; // Initial slow speed
+        let targetSpeed = 0.05;
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Smooth acceleration/deceleration
+            speed += (targetSpeed - speed) * 0.05;
+
+            particlesMesh.rotation.y += speed;
+            particlesMesh.rotation.x += speed * 0.2;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- APP LOGIC ---
+
+        // Store user data just for the feel of it
+        const userData = {
+            name: "",
+            age: "",
+            married: ""
+        };
+
+        function nextStep(currentStep) {
+            // Simple Validation
+            if (currentStep === 1) {
+                const name = document.getElementById('input-name').value;
+                if (!name) return alert("Please enter your name to proceed.");
+                userData.name = name;
+            }
+            if (currentStep === 2) {
+                const age = document.getElementById('input-age').value;
+                if (!age) return alert("Please enter your age.");
+                userData.age = age;
+            }
+
+            // Hide current step
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            
+            // Show next step
+            const nextStepNum = currentStep + 1;
+            setTimeout(() => {
+                const nextEl = document.getElementById(`step-${nextStepNum}`);
+                nextEl.classList.add('active');
+
+                // If it's step 4 (Loading), trigger the animation logic
+                if (nextStepNum === 4) {
+                    triggerLoadingSequence();
+                }
+                
+                // If it's step 5 (Final), speed up background
+                if (nextStepNum === 5) {
+                    targetSpeed = 0.5; // Warp speed effect
+                    material.color.setHex(0xFFFFFF); // Flash white
+                    setTimeout(() => material.color.setHex(0xD4AF37), 200); // Back to gold
+                }
+
+            }, 500);
+        }
+
+        function triggerLoadingSequence() {
+            const bar = document.getElementById('progress-bar');
+            const text = document.getElementById('loading-text');
+            const messages = [
+                "Locating User Profile...",
+                "Analyzing Age Group...",
+                "Checking Marital Status...",
+                "Decrypting VIP Message...",
+                "Access Granted."
+            ];
+
+            let progress = 0;
+            let msgIndex = 0;
+
+            const interval = setInterval(() => {
+                progress += 1;
+                bar.style.width = `${progress}%`;
+                
+                // Change text based on progress
+                if (progress % 20 === 0 && msgIndex < messages.length) {
+                    text.innerText = messages[msgIndex];
+                    msgIndex++;
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        nextStep(4);
+                    }, 500);
+                }
+            }, 40); // Total time ~4 seconds
+        }
+
+    </script>
+</body>
+</html>
